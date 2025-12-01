@@ -4,12 +4,17 @@
 package FFSSM;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class DiplomeDeMoniteur {
 
     private final int numeroDiplome;
     private final Plongeur possesseur;
+
+    // Liste des embauches
+    private final List<Embauche> emplois = new ArrayList<>();
 
     public DiplomeDeMoniteur(Plongeur possesseur, int numeroDiplome) {
         this.numeroDiplome = numeroDiplome;
@@ -22,8 +27,15 @@ public class DiplomeDeMoniteur {
      * @return l'employeur actuel de ce moniteur ou null s'il n'en a pas
      */
     public Club employeurActuel() {
-         // TODO: Implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
+         // Si la dernière embauche n'a pas de date de fin -> employeur actuel
+        if (emplois.isEmpty()) {
+            return null;
+        }
+        Embauche derniere = emplois.get(emplois.size() - 1);
+        if (derniere.getFin() == null) {
+            return derniere.getEmployeur();
+        }
+        return null;
     }
     
     /**
@@ -32,13 +44,20 @@ public class DiplomeDeMoniteur {
      * @param debutNouvelle la date de début de l'embauche
      */
     public void nouvelleEmbauche(Club employeur, LocalDate debutNouvelle) {   
-         // TODO: Implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");	    
+         // Si il y a une embauche en cours, on la termine (date de fin = debutNouvelle)
+        if (!emplois.isEmpty()) {
+            Embauche actuelle = emplois.get(emplois.size() - 1);
+            if (actuelle.getFin() == null) {
+                actuelle.setFin(debutNouvelle);
+            }
+        }
+        Embauche e = new Embauche(debutNouvelle, this, employeur);
+        emplois.add(e);
     }
 
     public List<Embauche> emplois() {
-         // TODO: Implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
+         // Retourne une copie non modifiable pour éviter manipulation externe
+        return Collections.unmodifiableList(emplois);
     }
 
 }
